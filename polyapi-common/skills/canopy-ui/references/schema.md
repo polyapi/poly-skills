@@ -21,7 +21,6 @@ Enum-style (`enum`, picker variants):
 - `functionValues` — `{ function, valueKey?, nameKey? }` (defaults `valueKey: "id"`, `nameKey: "name"`).
 - `defaultValues` — array of `ArgumentMapping` entries.
 - `queryParam` — bind to URL query param.
-- `allowEmpty: true` — add blank option.
 - `showValue: true` — display underlying `value` next to `name`.
 
 Picker (`type: "picker"`):
@@ -208,6 +207,8 @@ Additional property attributes not captured in the table below:
 
 **Enum / picker**
 
+For an optional collection enum field, omit `required`.
+
 | Key | Type |
 |---|---|
 | `queryParam` | `string` |
@@ -308,7 +309,9 @@ Canopy renders a filter control above the collection list.
 - `key` — URL query parameter name **(required)**.
 - `type` — `"text"` or `"enum"`. Defaults to `"text"`.
 - `label` — label above the control.
-- `allowEmpty` — whether the dropdown shows a blank option.
+- `allowEmpty` — for enum list filters, set this inside the argument's
+  `queryParam` object, such as `list.function.arguments.status.queryParam`.
+  The dropdown shows a blank option by default. Set `allowEmpty: false` to hide it.
 - `defaultValue` — pre-selected value on first load.
 - `values` — fixed options for `type: "enum"`.
 - `functionValues` — `{ function, valueKey, nameKey }` for dynamic enum.
