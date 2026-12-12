@@ -317,6 +317,64 @@ A complete, deployable application with one table-backed CRUD collection and one
 
 ---
 
+## Multi-select with the dual list
+
+Place this in a collection's or form's `properties`. `hotels` is a nullable Tabi `text`
+column that stores the comma-separated selection.
+
+```jsonc
+"hotels": {
+  "label": "Hotels",
+  "type": "enum",
+  "multiple": true,
+  "multiSelectStyle": "dualList",
+  "labelFields": ["value", "name", "address"],
+  "useNullIfEmpty": true,
+  "functionValues": {
+    "valueKey": "code",
+    "nameKey": "name",
+    "function": { "path": "myapp.hotels.list", "type": "server" }
+  }
+}
+```
+
+`myapp.hotels.list` returns an array of objects:
+
+```json
+[
+  { "code": "8000", "name": "Hotel North", "address": "1 Main Street" },
+  { "code": "8013", "name": "Hotel South", "address": "2 Park Road" }
+]
+```
+
+Rows show `8000 — Hotel North — 1 Main Street`. Selecting both saves `"8000,8013"`.
+A function that receives the value splits it:
+
+```javascript
+const hotels = (payload.hotels ?? "").split(",").filter(Boolean);
+```
+
+To load the options from a Tabi table instead, use a query function. The row fields are
+available to `valueKey`, `nameKey`, and `labelFields`:
+
+```jsonc
+"functionValues": {
+  "valueKey": "code",
+  "nameKey": "name",
+  "function": {
+    "path": "myapp.hotelsDb",
+    "type": "query",
+    "operation": "select",
+    "arguments": {
+      "limit": { "value": 1000 },
+      "orderBy": { "value": { "name": "asc" } }
+    }
+  }
+}
+```
+
+---
+
 ## Tabi CRUD — query function argument patterns
 
 ```jsonc

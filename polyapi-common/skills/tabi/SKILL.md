@@ -67,6 +67,9 @@ replacement for an authoritative downstream system.
   deterministic `orderBy`, normally `{ id: "asc" }`.
 - Scope every update and delete with explicit `where`; omission targets the
   full table. Count with the same filter before broad mutations.
+- Store a Canopy multi-select field, including the dual list, in a nullable `text`
+  column. Canopy saves the selection as one comma-separated string, or `null`
+  when cleared with `useNullIfEmpty`. See the `canopy-ui` skill for the field config.
 - Store only payload slices needed for lookup, routing, replay, or audit. Never
   store secrets or log unrestricted row payloads.
 
