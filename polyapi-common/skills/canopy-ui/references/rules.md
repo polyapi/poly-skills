@@ -52,6 +52,9 @@ Use these rules when generating a fresh CRUD app for tables in the current proje
   reflect it as concise `helperText`. Prefer short noun-phrase helper text over instructional prose.
 - Avoid adding helper text for obvious date/time/string fields unless the table artefact or UI spec
   explicitly documents a required format for the direct CRUD path.
+- When one field must hold several options, use `type: "enum"` with `multiple: true`. Add
+  `multiSelectStyle: "dualList"` when the user asks for a dual list or the option list is long
+  enough to need search and bulk add/remove; keep the default dropdown for a few options.
 - For primary keys that should not be changed after creation, set `excludeFromUpdate: true`.
 - For direct table CRUD, do **not** set `excludeFromCreate: true` solely because source wrapper code
   generates an id; that wrapper is not called.
@@ -159,6 +162,10 @@ Use these rules when generating a fresh CRUD app for tables in the current proje
 - Adding a `pattern` field to a property definition — rejected by `forbidNonWhitelisted`.
   Use `helperText` to guide the user; enforce server-side.
 - Using `fixed` as an `ArgumentMapping` key — not recognised. Use `value`.
+- Using `type: "multi"` for a multi-select. Use `type: "enum"` with `multiple: true`.
+- Setting `multiSelectStyle: "dualList"` without `multiple: true` — it renders a single-select dropdown.
+- Treating a multi-select value as an array. It is a comma-separated string.
+- Omitting `useNullIfEmpty: true` on a multi-select in an update form — clearing it does not save.
 - Setting `collection.id` to a non-string value (`true`, a number) — must be a string slug.
 - Making property keys in `properties` differ from the field names the backend actually returns.
 - Setting `list.propertyMapping.id` to hardcoded `"id"` when the backend's identifier field has a different name.

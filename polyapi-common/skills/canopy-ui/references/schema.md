@@ -23,6 +23,7 @@ Enum-style (`enum`, picker variants):
 - `queryParam` — bind to URL query param.
 - `allowEmpty: true` — add blank option.
 - `showValue: true` — display underlying `value` next to `name`.
+- `multiple: true` — select several options (`type: "enum"` only). See [Multi-select enum](#multi-select-enum).
 
 Picker (`type: "picker"`):
 - `pickerName` / `pickerLabel` — modal title / button label.
@@ -49,6 +50,37 @@ Layout/link hints (any type):
 - `flex: true` — share a row with siblings.
 - `inset: true` — indent as part of a logical group.
 - `href` / `target` — render as link (with `type: "link"`); both support templating.
+
+### Multi-select enum
+
+`type: "enum"` with `multiple: true` lets the user pick several options. It is
+unrelated to `type: "multi"`, which is one value that can have several types.
+
+| Key | Meaning |
+|---|---|
+| `multiple` | `true` turns on multi-select. Required for the two keys below to have any effect. |
+| `multiSelectStyle` | `"dropdown"` (default) is a checkbox dropdown. `"dualList"` shows **Available** and **Selected** lists side by side, each with search, select-all, and Add/Remove. |
+| `labelFields` | Dual list only. Option fields joined with ` — ` as the row label, e.g. `["value", "name", "address"]`. Search matches this label. |
+
+- **Value** — one comma-separated string in both styles, e.g. `"8000,8013"`, never an
+  array. `defaultValue` and the value returned by `get` use the same format.
+- **Options** — `values` or `functionValues`. Option values must be unique and must not contain commas.
+- **Option function** — a `server` function returns an array of objects. An `api` function
+  returns an array or `{ "results": [...] }`. A `query` returns `{ "results": [...] }`,
+  which a Tabi `select` already does.
+- **`labelFields`** — `"value"` and `"name"` resolve to the fields mapped by `valueKey` and
+  `nameKey`; any other entry is read from the object the function returned. Fixed `values`
+  accept only `name`, `value`, and `readOnly`, so extra label fields need `functionValues`.
+  Without `labelFields`, a row shows `value — name`, or only the name with `showValue: false`.
+- **Clearing** — set `useNullIfEmpty: true` on update forms. Otherwise an empty selection is
+  left out of the payload and the old selection stays saved.
+- **Required** — `required: true` shows the marker on a dual list but does not block an empty
+  submit. Enforce it in the called function when it matters.
+- **Read-only** — a dual list with `readOnly: true`, and the item detail page, show the
+  selected labels one per line.
+
+`multiSelectStyle` and `labelFields` need a PolyAPI version that supports them. An older
+environment rejects the config with `property multiSelectStyle should not exist`.
 
 ---
 
@@ -143,6 +175,9 @@ Additional property attributes not captured in the table below:
 | `defaultValue` | `any` |
 | `values` | `Array<{ name, value, readOnly? }>` |
 | `functionValues` | `{ function, valueKey?, nameKey? }` |
+| `multiple` | `boolean` (`type: "enum"`) |
+| `multiSelectStyle` | `"dropdown"` \| `"dualList"` (needs `multiple: true`) |
+| `labelFields` | `string[]` (needs `multiSelectStyle: "dualList"`) |
 | `defaultValues` | `ArgumentMapping[]` |
 | `min` | `number \| string` |
 | `max` | `number \| string` |

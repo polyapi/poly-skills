@@ -28,12 +28,12 @@ and environment.
 ## Reference files
 
 - **`references/schema.md`** — full field-by-field reference: `CollectionProperty`,
-  `ArgumentMapping`, `FunctionType` allowed keys, property types, filter
-  controls, dynamic expressions, variables, templating, response config.
+  `ArgumentMapping`, `FunctionType` allowed keys, property types, multi-select
+  (dropdown and dual list), filter controls, dynamic expressions, variables, templating, response config.
   Read this when authoring or debugging specific fields.
 - **`references/examples.md`** — complete JSON examples: minimal skeleton,
-  CRUD collection, standalone form, search pattern, filter controls, Tabi
-  CRUD patterns. Read this when generating Application JSON from scratch.
+  CRUD collection, standalone form, search pattern, filter controls, dual-list
+  multi-select, Tabi CRUD patterns. Read this when generating Application JSON from scratch.
 - **`references/rules.md`** — generation rules and anti-patterns: CRUD-from-tables
   source-of-truth selection, collection/property/action authoring rules,
   output hygiene, common mistakes. Read this before handing off generated JSON.
