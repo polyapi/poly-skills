@@ -53,6 +53,21 @@ execution ID and can run longer than 30 minutes) and `containerConcurrency`
 (requests per replica; `null` removes the override). When only these settings
 change, Flow applies them without redeploying the code.
 
+`cachePolyLibrary: true` is another server-function setting. By default every
+container start rebuilds the Poly library, the generated code behind `poly.*`,
+including the client functions the function uses. With the setting on, the
+library is built once after a deploy and every later start reuses it.
+
+- Set it on an always-on function, so the replicas added under load start
+  quickly. Redeploy that function when a client function it uses changes,
+  because it keeps the client-function code it was deployed with.
+- Leave it off on a function that scales to zero, so each cold start picks up
+  the latest client functions.
+
+Changing `cachePolyLibrary` redeploys the function. To turn it off, set it to
+`false`; removing the key keeps the deployed value. Outside Flow, pass
+`--cache-poly-library` to `poly function add`.
+
 Other repos may use separate function metadata JSON instead. Follow the active
 repo pattern; do not mix patterns inside one codebase unless the repo already
 does.
@@ -79,6 +94,20 @@ parameters. The arguments are the same whether the function is bound directly
 to the webhook (the default) or invoked through a trigger. With a direct
 binding the call is synchronous and the function's response is the webhook's
 response.
+
+## Memory Between Executions
+
+A server function runs each execution in a new worker process. The process
+stops when the execution ends, so nothing in memory survives to the next
+execution. This includes module-level variables, caches, connection pools, and
+the module-level variables of a client function.
+
+- A value can be reused inside one execution.
+- Always-on keeps a started worker ready. This gives a faster start. It does
+  not keep state.
+- A continuous server function keeps one worker for its lifetime, so memory
+  survives there. Use it when a cache or a connection must survive between
+  executions.
 
 ## Status Handling
 

@@ -18,7 +18,7 @@ when you need them. Each pack links to its skills and supporting references.
 | --- | --- |
 | [TypeScript](./polyapi-typescript/README.md) | Build workflows with SDK, coding, artefact, API training, and runtime-testing guidance. |
 | [Python](./polyapi-python/README.md) | Build workflows with Python SDK, coding, artefact, and API training guidance. |
-| [PolyAPI foundations](./polyapi-common/README.md) | Choose constructs, interpret designs, work with AI Functions, MCP servers, and Tabi, build Canopy apps, and document workflows. |
+| [PolyAPI foundations](./polyapi-common/README.md) | Choose constructs, interpret designs, work with AI Functions, MCP servers, and Tabi, build Canopy apps, check performance and scaling, and document workflows. |
 | [MuleSoft → PolyAPI](./mulesoft-to-polyapi/README.md) | Extract and redact source, analyse Mule XML and RAML, generate schemas, and guide implementation. |
 | [Boomi → PolyAPI](./boomi-to-polyapi/README.md) | Download and analyse Boomi components, derive schemas, and guide TypeScript conversion. |
 | [General engineering](./general/README.md) | Apply reusable clean-code and Markdown authoring guidance. |
@@ -80,17 +80,16 @@ Add relevant entrypoints to your root `AGENTS.md`, for example:
   `.agents/skills/polyapi-sdk/SKILL.md`.
 ```
 
-For a new repo, use the
-[TypeScript](./polyapi-typescript/AGENTS.md) or
-[Python](./polyapi-python/AGENTS.md) pack's `AGENTS.md` as a starting point.
-For an existing repo, merge the relevant guidance into its current instructions.
+For a new repo, start from the PolyAPI TypeScript or Python project template,
+which ships its own root `AGENTS.md`. For an existing repo, add the entrypoints
+to its current instructions.
 
 ### Keep the files in the right place
 
 | Source | Destination in your project |
 | --- | --- |
 | `<pack>/skills/<skill>/` | `.agents/skills/<skill>/`, including all supporting files |
-| `<pack>/AGENTS.md` | Root `AGENTS.md`, adapted to your project |
+| Migration pack `AGENTS.md` | Root `AGENTS.md`, adapted to your project |
 | `<pack>/specialised_agents/*.md` | `agents/` or `specialised_agents/`, referenced by root `AGENTS.md` |
 
 Repo entrypoints and specialised playbooks belong outside `.agents/skills/`.

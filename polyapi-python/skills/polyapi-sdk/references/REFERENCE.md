@@ -110,6 +110,27 @@ async def my_function_sfx(__event: dict, headers: dict, params: dict) -> dict:
 
 Use the active repo's standards skill for project-specific logger wiring and boundary payload rules.
 
+## SFX runtime behaviour
+
+**Memory between executions.** The runtime runs the code of a server function
+again on every execution, so a top-level variable in a server function starts
+empty each time. The process stays alive between executions. State survives in
+two places:
+
+- the top-level variables of a client function;
+- a module that the code registers in `sys.modules`.
+
+Executions can run at the same time on separate threads of one process.
+Protect shared state with a lock.
+
+**Async call variants.** A generated `<name>_async(...)` call is the asyncio
+form of the same call. It still waits for the target to finish. A call returns
+before the work is done only when the target sets `server_side_async`.
+
+**Library build at start.** A container builds the Poly library each time it
+starts. `generate_contexts` in `polyConfig` limits the build to the listed
+contexts, and a smaller library gives a shorter start.
+
 ## Virtual environment
 
 ```bash

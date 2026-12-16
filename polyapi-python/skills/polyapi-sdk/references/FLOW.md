@@ -119,6 +119,10 @@ Confirm with local help and `cli/README.md` before relying on them.
   longer than 30 minutes) and `container_concurrency` (`None` removes the
   override). When only these change, Flow patches the function without
   uploading its code again.
+- **Poly library cache:** `cachePolyLibrary`, which lets a server function
+  reuse its built Poly library across container starts, is not available for
+  Python server functions yet. Do not add it to `polyConfig`. A Python
+  function builds the library on every container start.
 - **Agent skills:** `flow skills add python` installs these skills into
   `.agents/skills/`, and `flow skills update` refreshes them. Use `--dry-run`
   to preview an update.

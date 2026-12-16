@@ -13,7 +13,8 @@ entrypoint metadata, status handling, and the build or sync loop used to push
 artifact and code changes safely.
 
 The local [`references/REFERENCE.md`](./references/REFERENCE.md) file contains
-the concrete examples and command-discovery checklist behind these rules.
+the concrete examples and command-discovery checklist behind these rules. It
+also says what a server function keeps in memory between executions.
 
 ## When to Use
 

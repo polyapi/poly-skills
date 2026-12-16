@@ -12,4 +12,5 @@ language.
 - [mcp-servers](./skills/mcp-servers/SKILL.md)
 - [polyapi-implementation-principles](./skills/polyapi-implementation-principles/SKILL.md)
 - [polyapi-constructs](./skills/polyapi-constructs/SKILL.md)
+- [polyapi-performance](./skills/polyapi-performance/SKILL.md)
 - [tabi](./skills/tabi/SKILL.md)
