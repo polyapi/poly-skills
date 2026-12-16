@@ -107,7 +107,7 @@ HTTP handler may return a `dict`. Follow `coding-standards` for exception orderi
 
 ## Reference
 
-See `./references/REFERENCE.md` for setup commands, deployment commands, type mapping, circular import examples, webhook-linked SFX conventions, SFX runtime behaviour (memory between executions, async call variants, library build at start), and virtual environment notes.
+See `./references/REFERENCE.md` for setup commands, deployment commands, type mapping, circular import examples, webhook-linked SFX conventions, SFX runtime behaviour (memory between executions, async call variants, library build at start, continuous mode), and virtual environment notes.
 
 ## Flow Operations
 

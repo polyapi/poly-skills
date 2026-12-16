@@ -131,6 +131,13 @@ before the work is done only when the target sets `server_side_async`.
 starts. `generate_contexts` in `polyConfig` limits the build to the listed
 contexts, and a smaller library gives a shorter start.
 
+**Continuous mode.** A continuous server function is not available for Python
+yet. When work must stay running, such as a subscriber that holds a connection
+open, tell the user that the work needs continuous mode and that Python does
+not have it yet. In a review, the fix is to move the work to continuous mode
+when it is released. Do not propose a rework of the existing code in its
+place.
+
 ## Virtual environment
 
 ```bash

@@ -69,6 +69,11 @@ holds a connection open or a loop that calls an API back to back, belongs in a
 continuous server function: one always-on worker with no run time limit.
 Continuous mode also needs a PolyAPI administrator.
 
+Not every language has continuous mode. The language pack's `polyapi-sdk`
+skill says whether it is available. Where it is not released yet, the fix for
+such work is to move it to continuous mode at the release. Do not propose a
+rework in its place.
+
 ## Principles
 
 Each principle has a default. A default may be set aside when the principle is

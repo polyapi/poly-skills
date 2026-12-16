@@ -85,8 +85,9 @@ finding on the entrypoint that runs most often.
 - **Status:** write it when the work changed code. Leave it out of a review
   that changes no code.
 - **Decision:** write it only when the fix changes what a caller or a user
-  receives, needs a PolyAPI administrator, or needs a name or a value that
-  only the user can give.
+  receives, needs a PolyAPI administrator, waits for a feature that is not
+  released for the language, or needs a name or a value that only the user
+  can give.
 - When there are no findings, write `Findings: none` and stop after the
   heading lines.
 

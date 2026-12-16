@@ -25,7 +25,7 @@ may be set aside for a good reason.
 | Symptom | Required outcome |
 | --- | --- |
 | A cache, a connection, or a connection pool kept in a place that is rebuilt on every execution | Kept in a place that survives between executions, as the language pack's `polyapi-sdk` skill describes |
-| The runtime gives this function no place that survives | The cache is removed, or continuous mode is requested. A cache that never hits adds code and saves nothing |
+| The runtime gives this function no place that survives | The cache is removed, or continuous mode is requested where the language has it. A cache that never hits adds code and saves nothing |
 | State shared by executions that run at the same time, with no protection | The state is safe for concurrent use, and concurrent executions share one re-read |
 
 ## Tokens and Credentials
@@ -97,7 +97,7 @@ may be set aside for a good reason.
 | A dispatcher that waits for its targets' results | Each unit of work records its own outcome |
 | Work acknowledged before it is done, with no record of what was accepted | A durable record and a way to reprocess what did not finish |
 | Handling the same event, call, or run twice would duplicate a record, a message, or a charge | The work is idempotent |
-| Work that must stay running, such as a subscriber or a loop that calls an API back to back, built as a job that restarts on a schedule | A continuous server function |
+| Work that must stay running, such as a subscriber or a loop that calls an API back to back, built as a job that restarts on a schedule | A continuous server function. Where the language does not have continuous mode yet, the move waits for its release, and no rework replaces it |
 | A batch whose input can outgrow one run or one call body | A bound on what one run takes |
 
 ## Logging
