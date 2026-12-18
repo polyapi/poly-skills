@@ -1,6 +1,6 @@
 ---
 name: polyapi-performance
-description: Use when designing, writing, changing, or reviewing PolyAPI server functions, client functions, jobs, webhooks, triggers, subscriptions, or Canopy backends, before choosing the function layout and before reporting the work complete. Also use when investigating 5xx responses, timeouts, throttling, slow executions, cold starts, or high gateway call volume.
+description: Use when designing, writing, changing, or reviewing PolyAPI server functions, client functions, jobs, webhooks, triggers, subscriptions, or Canopy backends, before choosing the function layout and after each change, before reporting the work complete. Also use when investigating 5xx responses, timeouts, throttling, slow executions, cold starts, or high gateway call volume.
 ---
 
 # PolyAPI Performance
@@ -13,9 +13,10 @@ own capacity. A solution performs and scales when each execution makes few
 gateway requests, each server function on the path is there for a reason and
 sized for its callers, and nothing waits for work it does not need.
 
-This skill checks those properties twice: when the design is chosen, and before
-the work is reported complete. It states the outcomes a solution must meet. How
-the code meets them follows the active repo's conventions.
+This skill checks those properties twice: when the design is chosen, and after
+each change, before the work is reported complete. It states the outcomes a
+solution must meet. How the code meets them follows the active repo's
+conventions.
 
 ## When to Use
 
@@ -25,7 +26,8 @@ the code meets them follows the active repo's conventions.
 - Investigating 5xx responses, timeouts, throttling, slow executions, cold
   starts, or high gateway call volume
 
-Do not use for documentation-only, formatting-only, or test-only changes.
+Do not use for documentation-only, comment-only, formatting-only, or test-only
+changes.
 
 ## Cost Model
 
@@ -296,7 +298,8 @@ The symptoms to look for are in [code checks](./references/code-checks.md).
 ### Design check, before writing code
 
 For each entrypoint the change touches, answer these questions for yourself.
-The answers shape the design. They are not written in the review file.
+The answers shape the design. They are not findings, and they are not
+reported.
 
 1. How often does it run, and what does it loop over? When the repo does not
    say, make a sensible assumption from what the path does.
@@ -315,48 +318,89 @@ The answers shape the design. They are not written in the review file.
 8. Which external calls are made, through which wrapper, and with what time
    limit? Is each safe to repeat?
 
-### Completion check, before reporting the work complete
+### Completion check, after each change
 
-1. Trace the path, callers and callees included, and count the gateway
+Do this check each time a change to code on an execution path is ready to
+report, however small the change. One piece of work gets one check, not one
+check for each edit.
+
+1. Find the workflow that the change belongs to, and read it end to end
+   ([Scope](#scope)).
+2. Trace the path, callers and callees included, and count the gateway
    requests in one execution. A problem is often in how several functions work
    together, not in one file.
-2. Check the code against [code checks](./references/code-checks.md).
-3. Fix what is inside the change. In a review that changes no code, fix
+3. Check the code against [code checks](./references/code-checks.md).
+4. Fix what is inside the change. In a review that changes no code, fix
    nothing.
-4. Write the performance review file.
+5. Give the findings in the reply
+   ([Reporting the Findings](#reporting-the-findings)).
 
-## Performance Review File
+## Scope
 
-The completion check ends with a file in the `docs/reports/` folder of the
-repo. The work is not complete without it.
+The unit of a check is the workflow that the change belongs to. It is not the
+changed file alone, and it is not the whole repo.
 
-- Create `docs/reports/` if it does not exist.
+- Start at the changed file and go up to the folder that holds the whole
+  workflow: its entrypoints, such as a webhook, a trigger, or a job, and the
+  functions they run. The repo's conventions say how workflows are laid out.
+- Read the workflow end to end before judging the change: what starts it,
+  each function on the path, and what each function calls. Read its overview
+  document when it has one.
+- When the change touches several workflows, check each one and give one
+  reply.
+- Follow calls into shared code, such as a logger, an adapter, or a utility,
+  as far as needed to count the requests on the path. A problem in shared
+  code gets one line in the reply, not a finding, because its fix is outside
+  the change.
+- When the change is in shared code, check the shared function and how each
+  caller calls it: how often, and inside which loops. Do not check the rest
+  of each caller's workflow.
+- A problem in the workflow that the change did not cause is a finding with
+  the status "Open". It is not fixed.
+- Check the whole repo only when the user asks for it.
+- When the user asks for a review of existing code, check what the user names
+  and change no code. Shared code that is part of such a review gets full
+  findings.
+- Performance never justifies changing behaviour or a contract.
+
+## Reporting the Findings
+
+The completion check ends with the findings in the reply to the user. It does
+not write a file.
+
+- Give each finding in the reply: the problem, where it is, its effect, and
+  the fix. The most serious finding is first.
+- When there are no findings, say so in one line and do not ask about a file.
+- When there are findings, end the reply with one question: does the user
+  want the findings in a review file? Ask one time for a piece of work. After
+  the user says no, do not ask again for that work.
+- When nobody can answer, such as in an unattended run or in a subagent, give
+  the findings in the final message and do not write a file.
+- Repeat each decision the user must make. Also tell the user about any
+  problem that is not about performance, because the findings do not contain
+  it.
+
+### The review file
+
+Write the review file only when the user asks for it: the user answers yes to
+the question, or the user asks for a report or a file. A request to review
+code is not a request for a file.
+
+- The file goes in the `docs/reports/` folder of the repo. Create the folder
+  if it does not exist.
 - Name the file `<timestamp>-performance-review.md`. The timestamp is UTC,
   written `YYYY-MM-DD-HHMM`, as in
   `docs/reports/2026-03-04-1432-performance-review.md`.
 - Take the timestamp from the system clock, for example with
   `date -u +%Y-%m-%d-%H%M`. Never guess it.
-- Write one file for the piece of work. If the check is repeated for the same
+- Write one file for the piece of work. If the user asks again for the same
   work, update that file. Leave earlier review files as they are.
-- In the closing message, name the file and repeat each decision the user must
-  make. Also tell the user about any problem that is not about performance,
-  because the file does not contain it.
+- The file contains the same findings as the reply. Name the file in the
+  reply.
 
-The reader is a developer who must decide what to fix. The file contains
-findings and nothing else. Each finding is one problem with one fix, and gives
-where the problem is and its effect. The most serious finding is first.
-
-Read [review file](./references/review-file.md) before writing the file. It
-gives the format, the rules for a finding, the language rules, and an example.
-
-## Scope
-
-- Check the changed code and its call path, not the whole repo.
-- When the user asks for a review of existing code, check what the user names
-  and change no code.
-- Performance never justifies changing behaviour or a contract.
-- A problem outside the change is written as a finding with the status "Open".
-  It is not fixed.
+Read [findings and review file](./references/review-file.md) before giving
+the findings or writing the file. It gives the rules for a finding, the form
+of the reply, the format of the file, the language rules, and examples.
 
 ## Stop and Ask
 
@@ -384,7 +428,7 @@ finding.
 | --- | --- |
 | "It is only one extra read." | Multiply it by how often the path runs. On a per-request path it is one more gateway request for every request. |
 | "Traffic is low today." | Size the path for the load it is built for, not for today's traffic. |
-| "The existing code does it this way." | Preserve its behaviour, not its cost. Write a finding with the status "Open". |
+| "The existing code does it this way." | Preserve its behaviour, not its cost. Report a finding with the status "Open". |
 | "A separate server function is cleaner." | A client function gives the same separation without a container or a hop. |
 | "It is shared, so it should be a server function." | A client function is shared just as easily. Split code out for what it carries, not for who uses it. |
 | "Calling the adapter in-process saves a hop." | It also puts the adapter's image, pool, threads, and memory into every caller. |
@@ -392,6 +436,8 @@ finding.
 | "Parallel calls make it faster." | Faster for one execution, the same load delivered as a burst. Bound it. |
 | "A quick `console.log` is harmless." | Unlevelled output cannot be turned down in production. Use the shared logger. |
 | "This is premature optimisation." | These are network round trips and deployments, not micro-optimisations. Counting them takes minutes. |
+| "The change is one line, so the file is enough to read." | The cost is in the path, not in the line. Read the workflow end to end. |
+| "A file is a better record, so write it." | A file for each change is noise. Give the findings in the reply, and write the file when the user asks. |
 
 ## Related Skills
 

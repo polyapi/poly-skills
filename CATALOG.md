@@ -24,7 +24,7 @@
 | `polyapi-common` | Skill | `polyapi-constructs` | Language-agnostic definitions and decision rules for PolyAPI constructs (schemas, webhooks and direct function bindings, triggers, functions, jobs, vari, tabi, canopy) |
 | `polyapi-common` | Skill | `canopy-ui` | Customer-facing Canopy app authoring through Application JSON: collections, forms, actions, argument mapping, and deployment via PolyUI |
 | `polyapi-common` | Skill | `tabi` | Design, create, query, review, and maintain PolyAPI Tabi tables, SDK row operations, and lifecycle state |
-| `polyapi-common` | Skill | `polyapi-performance` | Performance and scaling checks for function layout, waiting, fan-out, gateway requests, caching, and logging, written to a performance review file |
+| `polyapi-common` | Skill | `polyapi-performance` | Performance and scaling checks for function layout, waiting, fan-out, gateway requests, caching, and logging for the workflow that changed, reported in the reply and written to a review file on request |
 | `polyapi-python` | Skill | `polyapi-sdk` | Python SDK, typing quirks, Flow resource cleanup, server-function logs and push behaviour |
 | `polyapi-python` | Skill | `api-function-training` | OpenAPI/Swagger API Function training, operation selection, saved models and native SDK verification |
 | `polyapi-python` | Skill | `coding-conventions` | Python naming and file-layout conventions |

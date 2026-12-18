@@ -1,11 +1,12 @@
-# Review File
+# Findings and the Review File
 
-How to write the performance review file that the completion check ends with.
+How to give the findings of the completion check: in the reply, and in the
+review file when the user asks for one.
 
-## What Goes in the File
+## What a Finding Is
 
-The reader is a developer who must decide what to fix. The file contains
-findings and nothing else.
+The reader is a developer who must decide what to fix. The performance part of
+the reply, and the file, contain findings and nothing else.
 
 - A finding is one problem with one fix. If there is no fix, do not write it.
 - A finding covers the full call path of the problem. When a server function
@@ -34,7 +35,13 @@ Do not write a finding for:
 - a design choice that the repo documents with its reason, unless it can fail,
   time out, or lose work;
 - a problem that is not about performance or scaling. Tell the user about it
-  in the closing message.
+  in the reply, apart from the findings.
+
+In a completion check, a problem in shared code that the workflow calls is not
+a finding, because its fix is outside the change. Give it as one line after
+the findings: where it is and what it costs. Shared code gets full findings
+in two cases: when the change itself is in the shared code, and when the
+shared code is part of a review that the user asks for.
 
 ## Order
 
@@ -49,10 +56,43 @@ Number the findings and put the most serious first.
 Inside a level, put a finding that loses work first. After that, put first the
 finding on the entrypoint that runs most often.
 
-## Format
+## In the Reply
+
+The completion check gives the findings in the reply, in this form:
 
 ```markdown
-# Performance review: <what was changed or reviewed>
+**Performance check: <workflow>** (<n> high, <n> medium, <n> low)
+
+1. **<The problem in one sentence> (<level>)**
+   - Problem: <what the code does, with a number>
+   - Where: `<path>:<line>`, `<path>:<line>`
+   - Effect: <what fails, or what it costs>
+   - Fix: <what to do, written as an instruction>
+   - Status: <"Fixed in this change" or "Open">
+   - Decision: <what the user must decide>
+
+Shared code, not part of this change:
+
+- `<path>:<line>` <the problem in one sentence, with a number>
+
+Do you want these findings in a review file?
+```
+
+- The parts of a finding follow the same rules as in the file. See Format.
+- Leave out "Shared code" when there is no such problem.
+- When there are no findings, write one line, such as
+  `Performance check: no findings in <workflow>`. Do not ask the question.
+  Lines about shared code alone do not need the question.
+- When the check covers several workflows, give one heading for each workflow
+  and ask the question one time, at the end.
+- When nobody can answer the question, leave it out.
+
+## Format
+
+Write the file only when the user asks for it. It has this format:
+
+```markdown
+# Performance review: <the workflow, or what the user asked to review>
 
 - Reviewed: <YYYY-MM-DD HH:MM> UTC
 - Findings: <n> high, <n> medium, <n> low
@@ -69,6 +109,10 @@ finding on the entrypoint that runs most often.
 - **Fix:** <what to do, written as an instruction>
 - **Status:** <"Fixed in this change" or "Open">
 - **Decision:** <what the user must decide>
+
+## Shared code
+
+- `<path>:<line>` <the problem in one sentence, with a number>
 ```
 
 - **Paths:** when the paths start with the same folder, name the folder on
@@ -88,12 +132,15 @@ finding on the entrypoint that runs most often.
   receives, needs a PolyAPI administrator, waits for a feature that is not
   released for the language, or needs a name or a value that only the user
   can give.
+- **Shared code:** write this section after the last finding, for the
+  one-line problems in shared code. Leave it out when there are none.
 - When there are no findings, write `Findings: none` and stop after the
   heading lines.
 
 ## Language
 
-Write the file in Simplified Technical English (ASD-STE100):
+Write the findings, in the reply and in the file, in Simplified Technical
+English (ASD-STE100):
 
 - A sentence has 20 words or fewer and one idea.
 - Use the active voice and the present tense.
@@ -105,14 +152,54 @@ Write the file in Simplified Technical English (ASD-STE100):
 
 ## Example
 
-`docs/reports/2026-03-04-1432-performance-review.md`, for a change to an order
-export job:
+The reply after a change to the export job of an orders workflow. The
+workflow is in `src/orders/`, and the logger in `src/utils/` is shared code:
 
 ```markdown
-# Performance review: order export job
+**Performance check: orders workflow** (1 high, 1 low)
+
+1. **The export job can stop before it saves its progress (High)**
+   - Problem: The job exports all open orders in one run. It makes 3 gateway
+     requests for each order. The number of orders has no limit.
+   - Where: `src/orders/server/exportOrders.ts:88`,
+     `src/orders/client/sendOrder.ts:41`,
+     `src/orders/client/sendOrder.ts:67`,
+     `src/orders/server/exportOrders.ts:131`
+   - Effect: A run that reaches the run time limit does not save the cursor.
+     The next run exports the same orders again.
+   - Fix: Read the 2 varis one time for each run. Set a limit on the orders
+     in one run, so that the run fits in the run time limit. Save the cursor
+     after each batch.
+   - Status: Fixed in this change.
+
+2. **The router reads the route table on each request (Low)**
+   - Problem: The router reads `vari.platform.orders.routes` on each request.
+     The value is the same for each request.
+   - Where: `src/orders/server/router.ts:24`
+   - Effect: Each request makes 1 gateway request that is not necessary.
+   - Fix: Keep the value in memory, in a place that survives between
+     executions. Set a time-to-live, so that a changed route is in use after
+     a known time.
+   - Status: Open.
+   - Decision: Give the time-to-live. A changed route is not in use before
+     that time is over.
+
+Shared code, not part of this change:
+
+- `src/utils/client/log.ts:52` calls `platform.alerts.send` one time for each
+  warning line, with a time limit of 10 seconds.
+
+Do you want these findings in a review file?
+```
+
+The user answers yes. The file is
+`docs/reports/2026-03-04-1432-performance-review.md`:
+
+```markdown
+# Performance review: orders workflow
 
 - Reviewed: 2026-03-04 14:32 UTC
-- Findings: 1 high, 1 medium, 1 low
+- Findings: 1 high, 1 low
 - Paths: relative to `src/`
 - Checked, no problem found: platform.orders.cancel
 
@@ -133,24 +220,7 @@ export job:
   after each batch.
 - **Status:** Fixed in this change.
 
-## 2. Each warning makes one server function call (Medium)
-
-- **Problem:** The logger calls the alert function for each warning line. An
-  order with 10 invalid lines makes 10 calls.
-- **Where:**
-  - `orders/client/validateOrder.ts:30` logs one warning for each invalid
-    line.
-  - `utils/client/log.ts:52` calls `platform.alerts.send` for each warning,
-    with a time limit of 10 seconds.
-- **Effect:** The number of gateway requests increases with the number of
-  invalid lines. Each call can hold the order for 10 seconds.
-- **Fix:** Collect the warnings of one execution. Send them in one call before
-  the function responds.
-- **Status:** Open.
-- **Decision:** One alert for each execution replaces one alert for each line.
-  Confirm that this is acceptable.
-
-## 3. The router reads the route table on each request (Low)
+## 2. The router reads the route table on each request (Low)
 
 - **Problem:** The router reads `vari.platform.orders.routes` on each request.
   The value is the same for each request.
@@ -161,9 +231,22 @@ export job:
   executions. Set a time-to-live, so that a changed route is in use after a
   known time.
 - **Status:** Open.
+- **Decision:** Give the time-to-live. A changed route is not in use before
+  that time is over.
+
+## Shared code
+
+- `utils/client/log.ts:52` calls `platform.alerts.send` one time for each
+  warning line, with a time limit of 10 seconds.
 ```
 
-A review that finds no problem:
+A check that finds no problem is one line in the reply:
+
+```markdown
+Performance check: no findings in the orders workflow.
+```
+
+When the user asks for a file for a review that finds no problem:
 
 ```markdown
 # Performance review: order cancel endpoint
