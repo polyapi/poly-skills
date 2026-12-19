@@ -131,6 +131,14 @@ before the work is done only when the target sets `server_side_async`.
 starts. `generate_contexts` in `polyConfig` limits the build to the listed
 contexts, and a smaller library gives a shorter start.
 
+**Caching the library.** With `cache_poly_library` on, the library is built once
+after a deploy and every later start reuses it. Set it on always-on functions.
+Leave it off for functions that scale to zero, so each cold start picks up the
+latest client functions. Redeploy a cached function when a client function it
+uses changes. Set it in `polyConfig` (`"cache_poly_library": True`) or deploy
+with `--cache-poly-library` (`polyapi-python` 0.3.22 or later);
+`--cache-poly-library=false` turns it off.
+
 **Continuous mode.** A continuous server function is not available for Python
 yet. When work must stay running, such as a subscriber that holds a connection
 open, tell the user that the work needs continuous mode and that Python does

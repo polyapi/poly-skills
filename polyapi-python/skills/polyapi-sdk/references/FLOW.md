@@ -119,10 +119,12 @@ Confirm with local help and `cli/README.md` before relying on them.
   longer than 30 minutes) and `container_concurrency` (`None` removes the
   override). When only these change, Flow patches the function without
   uploading its code again.
-- **Poly library cache:** `cachePolyLibrary`, which lets a server function
-  reuse its built Poly library across container starts, is not available for
-  Python server functions yet. Do not add it to `polyConfig`. A Python
-  function builds the library on every container start.
+- **Poly library cache:** `"cache_poly_library": True` in `polyConfig` builds
+  the library once per deploy and reuses it on later container starts. It needs
+  Flow 1.8.0 or later. Set `False` to turn it off; removing the key keeps the
+  deployed value. A plain `push` of a client function does not redeploy the
+  server functions that use it, so they keep the cached library. `push-dynamic`
+  redeploys them.
 - **Agent skills:** `flow skills add python` installs these skills into
   `.agents/skills/`, and `flow skills update` refreshes them. Use `--dry-run`
   to preview an update.
